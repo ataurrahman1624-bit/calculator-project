@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lex &amp; Yacc Calculator</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <section class="calc" aria-label="Calculator">
+      <header class="topbar">
+        <div class="brand">
+          <h1>Lex<span>&amp;</span>Yacc</h1>
+          <small>LALR(1) Calculator</small>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" id="mode" class="chip" title="Toggle angle mode (Radians / Degrees)" aria-pressed="false">RAD</button>
+          <button type="button" id="themeToggle" class="chip icon-chip" title="Toggle light/dark theme" aria-label="Toggle light/dark theme">☀</button>
+        </div>
+      </header>
+
+      <div class="display">
+        <div class="display-meta">
+          <div class="meta-left">
+            <span id="statusBadge" class="status-badge">Ready</span>
+            <span id="ansHint" class="ans-hint" title="Stored Ans value">Ans = 0</span>
+          </div>
+          <button type="button" id="copyBtn" class="copy-btn" title="Copy result" aria-label="Copy result">Copy</button>
+        </div>
+        <input id="expr" type="text" autocomplete="off" spellcheck="false" inputmode="text"
+               placeholder="Type an expression, e.g. 2*(3+4)^2" aria-label="Expression">
+        <div class="result-row">
+          <output id="result" aria-live="polite">0</output>
+        </div>
+      </div>
+
+      <div class="tokens-wrap">
+        <div class="tokens-head">
+          <span class="label">Lex output (token stream)</span>
+          <span id="tokenCount" class="token-count">0 tokens</span>
+        </div>
+        <div id="tokens" class="tokens" aria-live="polite"></div>
+        <div id="prepNote" class="prep-note" hidden></div>
+      </div>
+
+      <button type="button" id="sciToggle" class="sci-toggle" aria-expanded="false" aria-controls="sci">
+        <span>Scientific functions</span>
+        <span class="chev" aria-hidden="true">▾</span>
+      </button>
+      <div id="sci" class="sci">
+        <div class="sci-inner">
+          <div class="keys sci-keys">
+            <button type="button" data-v="sin(">sin</button>
+            <button type="button" data-v="cos(">cos</button>
+            <button type="button" data-v="tan(">tan</button>
+            <button type="button" data-v="^2" title="Square">x²</button>
+
+            <button type="button" data-v="asin(">asin</button>
+            <button type="button" data-v="acos(">acos</button>
+            <button type="button" data-v="atan(">atan</button>
+            <button type="button" data-v="sqrt(" title="Square root">√</button>
+
+            <button type="button" data-v="log(" title="Base-10 logarithm">log</button>
+            <button type="button" data-v="ln(" title="Natural logarithm">ln</button>
+            <button type="button" data-v="exp(" title="e to the power of x">exp</button>
+            <button type="button" data-v="cbrt(" title="Cube root">∛</button>
+
+            <button type="button" data-v="abs(" title="Absolute value">abs</button>
+            <button type="button" data-v="floor(" title="Round down">floor</button>
+            <button type="button" data-v="ceil(" title="Round up">ceil</button>
+            <button type="button" data-v="round(" title="Round to nearest integer">round</button>
+
+            <button type="button" data-v="pi" title="Pi (3.14159...)">π</button>
+            <button type="button" data-v="e" title="Euler's number (2.71828...)">e</button>
+            <button type="button" data-v="!" title="Factorial">n!</button>
+            <button type="button" data-v="%" title="Percent (/ 100)">%</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="keys main-keys">
+        <button type="button" class="fn clear-btn" data-act="clear" title="Clear all (Esc)">AC</button>
+        <button type="button" class="fn" data-v="(">(</button>
+        <button type="button" class="fn" data-v=")">)</button>
+        <button type="button" class="op" data-v="/" aria-label="Divide">÷</button>
+
+        <button type="button" data-v="7">7</button>
+        <button type="button" data-v="8">8</button>
+        <button type="button" data-v="9">9</button>
+        <button type="button" class="op" data-v="*" aria-label="Multiply">×</button>
+
+        <button type="button" data-v="4">4</button>
+        <button type="button" data-v="5">5</button>
+        <button type="button" data-v="6">6</button>
+        <button type="button" class="op" data-v="-" aria-label="Subtract">−</button>
+
+        <button type="button" data-v="1">1</button>
+        <button type="button" data-v="2">2</button>
+        <button type="button" data-v="3">3</button>
+        <button type="button" class="op" data-v="+" aria-label="Add">+</button>
+
+        <button type="button" data-v="0">0</button>
+        <button type="button" data-v=".">.</button>
+        <button type="button" class="fn" data-v="^" title="Power">xʸ</button>
+        <button type="button" class="fn" data-act="back" aria-label="Backspace" title="Backspace">⌫</button>
+
+        <button type="button" class="fn" data-act="ans" title="Insert last answer">Ans</button>
+        <button type="button" class="eq" data-act="eq" title="Evaluate (Enter)">=</button>
+      </div>
+    </section>
+
+    <aside class="history-panel" aria-label="History and Grammar">
+      <div class="side-tabs" role="tablist" aria-label="Side panel sections">
+        <button type="button" role="tab" class="side-tab active" data-tab="historyTab" aria-selected="true" aria-controls="historyTab">History</button>
+        <button type="button" role="tab" class="side-tab" data-tab="grammarTab" aria-selected="false" aria-controls="grammarTab">Lex &amp; Yacc</button>
+      </div>
+
+      <section id="historyTab" class="tab-pane active" role="tabpanel">
+        <div class="hist-head">
+          <span class="hist-meta" id="histCount">0 entries</span>
+          <button type="button" id="clearHist" class="chip">Clear</button>
+        </div>
+        <ul id="history"></ul>
+        <p class="kbd-hint">Tip: Use <kbd>↑</kbd> / <kbd>↓</kbd> in the input to browse history, <kbd>Enter</kbd> to solve, <kbd>Esc</kbd> to clear.</p>
+      </section>
+
+      <section id="grammarTab" class="tab-pane" role="tabpanel" hidden>
+        <div class="grammar">
+          <div class="grammar-block">
+            <h3>Try an expression</h3>
+            <div class="examples">
+              <button type="button" class="ex-chip" data-ex="2 + 3 * 4 ^ 2">2 + 3 * 4 ^ 2</button>
+              <button type="button" class="ex-chip" data-ex="-2^2">-2^2</button>
+              <button type="button" class="ex-chip" data-ex="sin(pi / 6) + 5!">sin(pi / 6) + 5!</button>
+              <button type="button" class="ex-chip" data-ex="sqrt(3^2 + 4^2)">sqrt(3^2 + 4^2)</button>
+            </div>
+          </div>
+
+          <div class="grammar-block">
+            <h3>How Lex &amp; Yacc work</h3>
+            <p><b>Lex</b> scans text into tokens (<code>NUMBER</code>, <code>FUNC</code>, <code>PI</code>, <code>E</code>, operators).
+               <b>Yacc</b> runs an LALR(1) shift-reduce parser using precedence rules and evaluates each reduction bottom-up.</p>
+          </div>
+
+          <div class="grammar-block">
+            <h3>Precedence (low → high)</h3>
+            <ol class="prec-list">
+              <li><code>+</code> <code>-</code> <small>(left)</small></li>
+              <li><code>*</code> <code>/</code> <small>(left)</small></li>
+              <li>Unary <code>-</code> <code>+</code> <small>(UMINUS)</small></li>
+              <li><code>^</code> <small>(right-associative)</small></li>
+              <li><code>!</code> <code>%</code> <small>(postfix)</small></li>
+            </ol>
+          </div>
+
+          <div class="grammar-block">
+            <h3>Grammar rules</h3>
+            <pre>e : e '+' e | e '-' e
+  | e '*' e | e '/' e
+  | e '^' e | e '!' | e '%'
+  | '-' e | '+' e | '(' e ')'
+  | FUNC '(' e ')'
+  | NUMBER | PI | E ;</pre>
+          </div>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <!-- Generated by:  jison calculator.jison -o parser.js -m js -->
+  <script src="parser.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
