@@ -72,12 +72,12 @@
   }
 */
 var parser = (function(){
-var o=function(k,v,o,l){for(o=o||{},l=k.length;l--;o[k[l]]=v);return o},$V0=[1,4],$V1=[1,3],$V2=[1,5],$V3=[1,6],$V4=[1,7],$V5=[1,8],$V6=[1,9],$V7=[1,11],$V8=[1,12],$V9=[1,13],$Va=[1,14],$Vb=[1,15],$Vc=[1,16],$Vd=[1,17],$Ve=[5,6,7,8,9,10,11,12,14],$Vf=[5,6,7,8,9,14],$Vg=[5,6,7,14];
+var o=function(k,v,o,l){for(o=o||{},l=k.length;l--;o[k[l]]=v);return o},$V0=[1,5],$V1=[1,4],$V2=[1,6],$V3=[1,7],$V4=[1,8],$V5=[1,9],$V6=[1,10],$V7=[1,11],$V8=[1,12],$V9=[1,13],$Va=[1,17],$Vb=[1,18],$Vc=[1,19],$Vd=[1,20],$Ve=[1,21],$Vf=[1,22],$Vg=[1,23],$Vh=[1,24],$Vi=[1,25],$Vj=[5,7,8,10,11,12,13,14,15,16,17,18,19,21],$Vk=[5,7,8,10,11,12,13,14,15,16,21],$Vl=[5,7,8,10,11,12,21],$Vm=[1,50],$Vn=[10,21];
 var parser = {trace: function trace () { },
 yy: {},
-symbols_: {"error":2,"expressions":3,"e":4,"EOF":5,"+":6,"-":7,"*":8,"/":9,"^":10,"!":11,"%":12,"(":13,")":14,"FUNC":15,"NUMBER":16,"PI":17,"E":18,"$accept":0,"$end":1},
-terminals_: {2:"error",5:"EOF",6:"+",7:"-",8:"*",9:"/",10:"^",11:"!",12:"%",13:"(",14:")",15:"FUNC",16:"NUMBER",17:"PI",18:"E"},
-productions_: [0,[3,2],[4,3],[4,3],[4,3],[4,3],[4,3],[4,2],[4,2],[4,2],[4,2],[4,3],[4,4],[4,1],[4,1],[4,1]],
+symbols_: {"error":2,"program":3,"stmt":4,"EOF":5,"expr":6,"ASSIGN":7,"EQUALS":8,"arg_list":9,"COMMA":10,"+":11,"-":12,"*":13,"/":14,"MOD":15,"OF":16,"^":17,"!":18,"%":19,"(":20,")":21,"FUNC":22,"RAND":23,"IDENTIFIER":24,"NUMBER":25,"PI":26,"E":27,"ANS":28,"$accept":0,"$end":1},
+terminals_: {2:"error",5:"EOF",7:"ASSIGN",8:"EQUALS",10:"COMMA",11:"+",12:"-",13:"*",14:"/",15:"MOD",16:"OF",17:"^",18:"!",19:"%",20:"(",21:")",22:"FUNC",23:"RAND",24:"IDENTIFIER",25:"NUMBER",26:"PI",27:"E",28:"ANS"},
+productions_: [0,[3,2],[4,3],[4,3],[4,1],[9,1],[9,3],[6,3],[6,3],[6,3],[6,3],[6,3],[6,3],[6,3],[6,2],[6,2],[6,2],[6,2],[6,3],[6,4],[6,3],[6,4],[6,3],[6,1],[6,4],[6,3],[6,1],[6,1],[6,1],[6,1],[6,1]],
 performAction: function anonymous(yytext, yyleng, yylineno, yy, yystate /* action[1] */, $$ /* vstack */, _$ /* lstack */) {
 /* this == yyval */
 
@@ -87,51 +87,110 @@ case 1:
  return $$[$0-1]; 
 break;
 case 2:
- this.$ = $$[$0-2] + $$[$0]; 
+
+          if ($$[$0-2].type === 'Var') {
+            this.$ = { type: 'AssignVar', name: $$[$0-2].name, expr: $$[$0], pos: _$[$0-2] };
+          } else if ($$[$0-2].type === 'Call' && $$[$0-2].isIdentCall && $$[$0-2].args.length > 0 && $$[$0-2].args.every(function (a) { return a.type === 'Var'; })) {
+            this.$ = {
+              type: 'DefineFunc',
+              name: $$[$0-2].name,
+              params: $$[$0-2].args.map(function (a) { return a.name; }),
+              expr: $$[$0],
+              pos: _$[$0-2]
+            };
+          } else {
+            this.$ = { type: 'InvalidAssign', left: $$[$0-2], right: $$[$0], pos: _$[$0-1] };
+          }
+        
 break;
 case 3:
- this.$ = $$[$0-2] - $$[$0]; 
+ this.$ = { type: 'Equation', left: $$[$0-2], right: $$[$0], pos: _$[$0-1] }; 
 break;
 case 4:
- this.$ = $$[$0-2] * $$[$0]; 
+ this.$ = $$[$0]; 
 break;
 case 5:
- this.$ = yy.calc.divide($$[$0-2], $$[$0]); 
+ this.$ = [$$[$0]]; 
 break;
 case 6:
- this.$ = Math.pow($$[$0-2], $$[$0]); 
+ this.$ = $$[$0-2].concat([$$[$0]]); 
 break;
 case 7:
- this.$ = yy.calc.factorial($$[$0-1]); 
+ this.$ = { type: 'Binary', op: '+', left: $$[$0-2], right: $$[$0], pos: _$[$0-1] }; 
 break;
 case 8:
- this.$ = $$[$0-1] / 100; 
+ this.$ = { type: 'Binary', op: '-', left: $$[$0-2], right: $$[$0], pos: _$[$0-1] }; 
 break;
 case 9:
- this.$ = -$$[$0]; 
+ this.$ = { type: 'Binary', op: '*', left: $$[$0-2], right: $$[$0], pos: _$[$0-1] }; 
 break;
 case 10:
- this.$ = +$$[$0]; 
+ this.$ = { type: 'Binary', op: '/', left: $$[$0-2], right: $$[$0], pos: _$[$0-1] }; 
 break;
 case 11:
- this.$ = $$[$0-1]; 
+ this.$ = { type: 'Binary', op: 'mod', left: $$[$0-2], right: $$[$0], pos: _$[$0-1] }; 
 break;
 case 12:
- this.$ = yy.calc.func($$[$0-3], $$[$0-1]); 
+ this.$ = { type: 'PercentOf', left: $$[$0-2], right: $$[$0], pos: _$[$0-1] }; 
 break;
 case 13:
- this.$ = parseFloat(yytext); 
+ this.$ = { type: 'Binary', op: '^', left: $$[$0-2], right: $$[$0], pos: _$[$0-1] }; 
 break;
 case 14:
- this.$ = Math.PI; 
+ this.$ = { type: 'Postfix', op: '!', expr: $$[$0-1], pos: _$[$0] }; 
 break;
 case 15:
- this.$ = Math.E; 
+ this.$ = { type: 'Postfix', op: '%', expr: $$[$0-1], pos: _$[$0] }; 
+break;
+case 16:
+ this.$ = { type: 'Unary', op: '-', expr: $$[$0], pos: _$[$0-1] }; 
+break;
+case 17:
+ this.$ = { type: 'Unary', op: '+', expr: $$[$0], pos: _$[$0-1] }; 
+break;
+case 18:
+ this.$ = { type: 'Paren', expr: $$[$0-1], pos: _$[$0-2] }; 
+break;
+case 19:
+ this.$ = { type: 'Call', name: $$[$0-3].toLowerCase(), args: $$[$0-1], pos: _$[$0-3] }; 
+break;
+case 20:
+ this.$ = { type: 'Call', name: $$[$0-2].toLowerCase(), args: [], pos: _$[$0-2] }; 
+break;
+case 21:
+ this.$ = { type: 'Call', name: 'rand', args: $$[$0-1], pos: _$[$0-3] }; 
+break;
+case 22:
+ this.$ = { type: 'Call', name: 'rand', args: [], pos: _$[$0-2] }; 
+break;
+case 23:
+ this.$ = { type: 'Call', name: 'rand', args: [], pos: _$[$0] }; 
+break;
+case 24:
+ this.$ = { type: 'Call', name: $$[$0-3], args: $$[$0-1], pos: _$[$0-3], isIdentCall: true }; 
+break;
+case 25:
+ this.$ = { type: 'Call', name: $$[$0-2], args: [], pos: _$[$0-2], isIdentCall: true }; 
+break;
+case 26:
+ this.$ = { type: 'Number', value: parseFloat($$[$0]), raw: $$[$0], pos: _$[$0] }; 
+break;
+case 27:
+ this.$ = { type: 'Const', name: 'pi', pos: _$[$0] }; 
+break;
+case 28:
+ this.$ = { type: 'Const', name: 'e', pos: _$[$0] }; 
+break;
+case 29:
+ this.$ = { type: 'Const', name: 'ans', pos: _$[$0] }; 
+break;
+case 30:
+ this.$ = { type: 'Var', name: $$[$0], pos: _$[$0] }; 
 break;
 }
 },
-table: [{3:1,4:2,6:$V0,7:$V1,13:$V2,15:$V3,16:$V4,17:$V5,18:$V6},{1:[3]},{5:[1,10],6:$V7,7:$V8,8:$V9,9:$Va,10:$Vb,11:$Vc,12:$Vd},{4:18,6:$V0,7:$V1,13:$V2,15:$V3,16:$V4,17:$V5,18:$V6},{4:19,6:$V0,7:$V1,13:$V2,15:$V3,16:$V4,17:$V5,18:$V6},{4:20,6:$V0,7:$V1,13:$V2,15:$V3,16:$V4,17:$V5,18:$V6},{13:[1,21]},o($Ve,[2,13]),o($Ve,[2,14]),o($Ve,[2,15]),{1:[2,1]},{4:22,6:$V0,7:$V1,13:$V2,15:$V3,16:$V4,17:$V5,18:$V6},{4:23,6:$V0,7:$V1,13:$V2,15:$V3,16:$V4,17:$V5,18:$V6},{4:24,6:$V0,7:$V1,13:$V2,15:$V3,16:$V4,17:$V5,18:$V6},{4:25,6:$V0,7:$V1,13:$V2,15:$V3,16:$V4,17:$V5,18:$V6},{4:26,6:$V0,7:$V1,13:$V2,15:$V3,16:$V4,17:$V5,18:$V6},o($Ve,[2,7]),o($Ve,[2,8]),o($Vf,[2,9],{10:$Vb,11:$Vc,12:$Vd}),o($Vf,[2,10],{10:$Vb,11:$Vc,12:$Vd}),{6:$V7,7:$V8,8:$V9,9:$Va,10:$Vb,11:$Vc,12:$Vd,14:[1,27]},{4:28,6:$V0,7:$V1,13:$V2,15:$V3,16:$V4,17:$V5,18:$V6},o($Vg,[2,2],{8:$V9,9:$Va,10:$Vb,11:$Vc,12:$Vd}),o($Vg,[2,3],{8:$V9,9:$Va,10:$Vb,11:$Vc,12:$Vd}),o($Vf,[2,4],{10:$Vb,11:$Vc,12:$Vd}),o($Vf,[2,5],{10:$Vb,11:$Vc,12:$Vd}),o($Vf,[2,6],{10:$Vb,11:$Vc,12:$Vd}),o($Ve,[2,11]),{6:$V7,7:$V8,8:$V9,9:$Va,10:$Vb,11:$Vc,12:$Vd,14:[1,29]},o($Ve,[2,12])],
-defaultActions: {10:[2,1]},
+table: [{3:1,4:2,6:3,11:$V0,12:$V1,20:$V2,22:$V3,23:$V4,24:$V5,25:$V6,26:$V7,27:$V8,28:$V9},{1:[3]},{5:[1,14]},{5:[2,4],7:[1,15],8:[1,16],11:$Va,12:$Vb,13:$Vc,14:$Vd,15:$Ve,16:$Vf,17:$Vg,18:$Vh,19:$Vi},{6:26,11:$V0,12:$V1,20:$V2,22:$V3,23:$V4,24:$V5,25:$V6,26:$V7,27:$V8,28:$V9},{6:27,11:$V0,12:$V1,20:$V2,22:$V3,23:$V4,24:$V5,25:$V6,26:$V7,27:$V8,28:$V9},{6:28,11:$V0,12:$V1,20:$V2,22:$V3,23:$V4,24:$V5,25:$V6,26:$V7,27:$V8,28:$V9},{20:[1,29]},o($Vj,[2,23],{20:[1,30]}),o($Vj,[2,30],{20:[1,31]}),o($Vj,[2,26]),o($Vj,[2,27]),o($Vj,[2,28]),o($Vj,[2,29]),{1:[2,1]},{6:32,11:$V0,12:$V1,20:$V2,22:$V3,23:$V4,24:$V5,25:$V6,26:$V7,27:$V8,28:$V9},{6:33,11:$V0,12:$V1,20:$V2,22:$V3,23:$V4,24:$V5,25:$V6,26:$V7,27:$V8,28:$V9},{6:34,11:$V0,12:$V1,20:$V2,22:$V3,23:$V4,24:$V5,25:$V6,26:$V7,27:$V8,28:$V9},{6:35,11:$V0,12:$V1,20:$V2,22:$V3,23:$V4,24:$V5,25:$V6,26:$V7,27:$V8,28:$V9},{6:36,11:$V0,12:$V1,20:$V2,22:$V3,23:$V4,24:$V5,25:$V6,26:$V7,27:$V8,28:$V9},{6:37,11:$V0,12:$V1,20:$V2,22:$V3,23:$V4,24:$V5,25:$V6,26:$V7,27:$V8,28:$V9},{6:38,11:$V0,12:$V1,20:$V2,22:$V3,23:$V4,24:$V5,25:$V6,26:$V7,27:$V8,28:$V9},{6:39,11:$V0,12:$V1,20:$V2,22:$V3,23:$V4,24:$V5,25:$V6,26:$V7,27:$V8,28:$V9},{6:40,11:$V0,12:$V1,20:$V2,22:$V3,23:$V4,24:$V5,25:$V6,26:$V7,27:$V8,28:$V9},o($Vj,[2,14]),o($Vj,[2,15]),o($Vk,[2,16],{17:$Vg,18:$Vh,19:$Vi}),o($Vk,[2,17],{17:$Vg,18:$Vh,19:$Vi}),{11:$Va,12:$Vb,13:$Vc,14:$Vd,15:$Ve,16:$Vf,17:$Vg,18:$Vh,19:$Vi,21:[1,41]},{6:44,9:42,11:$V0,12:$V1,20:$V2,21:[1,43],22:$V3,23:$V4,24:$V5,25:$V6,26:$V7,27:$V8,28:$V9},{6:44,9:45,11:$V0,12:$V1,20:$V2,21:[1,46],22:$V3,23:$V4,24:$V5,25:$V6,26:$V7,27:$V8,28:$V9},{6:44,9:47,11:$V0,12:$V1,20:$V2,21:[1,48],22:$V3,23:$V4,24:$V5,25:$V6,26:$V7,27:$V8,28:$V9},{5:[2,2],11:$Va,12:$Vb,13:$Vc,14:$Vd,15:$Ve,16:$Vf,17:$Vg,18:$Vh,19:$Vi},{5:[2,3],11:$Va,12:$Vb,13:$Vc,14:$Vd,15:$Ve,16:$Vf,17:$Vg,18:$Vh,19:$Vi},o($Vl,[2,7],{13:$Vc,14:$Vd,15:$Ve,16:$Vf,17:$Vg,18:$Vh,19:$Vi}),o($Vl,[2,8],{13:$Vc,14:$Vd,15:$Ve,16:$Vf,17:$Vg,18:$Vh,19:$Vi}),o($Vk,[2,9],{17:$Vg,18:$Vh,19:$Vi}),o($Vk,[2,10],{17:$Vg,18:$Vh,19:$Vi}),o($Vk,[2,11],{17:$Vg,18:$Vh,19:$Vi}),o($Vk,[2,12],{17:$Vg,18:$Vh,19:$Vi}),o($Vk,[2,13],{17:$Vg,18:$Vh,19:$Vi}),o($Vj,[2,18]),{10:$Vm,21:[1,49]},o($Vj,[2,20]),o($Vn,[2,5],{11:$Va,12:$Vb,13:$Vc,14:$Vd,15:$Ve,16:$Vf,17:$Vg,18:$Vh,19:$Vi}),{10:$Vm,21:[1,51]},o($Vj,[2,22]),{10:$Vm,21:[1,52]},o($Vj,[2,25]),o($Vj,[2,19]),{6:53,11:$V0,12:$V1,20:$V2,22:$V3,23:$V4,24:$V5,25:$V6,26:$V7,27:$V8,28:$V9},o($Vj,[2,21]),o($Vj,[2,24]),o($Vn,[2,6],{11:$Va,12:$Vb,13:$Vc,14:$Vd,15:$Ve,16:$Vf,17:$Vg,18:$Vh,19:$Vi})],
+defaultActions: {14:[2,1]},
 parseError: function parseError (str, hash) {
     if (hash.recoverable) {
         this.trace(str);
@@ -608,40 +667,70 @@ var YYSTATE=YY_START;
 switch($avoiding_name_collisions) {
 case 0:/* skip whitespace */
 break;
-case 1:return 16
+case 1:return 25
 break;
-case 2:return 15
+case 2:return 7
 break;
-case 3:return 17
+case 3:return 8
 break;
-case 4:return 18
+case 4:return (yy && yy.equationMode) ? 'EQUALS' : 'ASSIGN'
 break;
-case 5:return 8
+case 5:return 22
 break;
-case 6:return 9
+case 6:return 15
 break;
-case 7:return 7
+case 7:return 16
 break;
-case 8:return 6
+case 8:return 23
 break;
-case 9:return 10
+case 9:return 28
 break;
-case 10:return 11
+case 10:return 26
 break;
-case 11:return 12
+case 11:return 26
 break;
-case 12:return 13
+case 12:return 27
 break;
-case 13:return 14
+case 13:return 13
 break;
-case 14:return 5
+case 14:return 14
 break;
-case 15:return 'INVALID'
+case 15:return 12
+break;
+case 16:yy_.yytext = 'sqrt'; return 22
+break;
+case 17:yy_.yytext = 'cbrt'; return 22
+break;
+case 18:return 24
+break;
+case 19:return 10
+break;
+case 20:return 13
+break;
+case 21:return 14
+break;
+case 22:return 12
+break;
+case 23:return 11
+break;
+case 24:return 17
+break;
+case 25:return 18
+break;
+case 26:return 19
+break;
+case 27:return 20
+break;
+case 28:return 21
+break;
+case 29:return 5
+break;
+case 30:return 'INVALID'
 break;
 }
 },
-rules: [/^(?:\s+)/i,/^(?:([0-9]+(\.[0-9]*)?|\.[0-9]+))/i,/^(?:(sin|cos|tan|asin|acos|atan|sqrt|cbrt|log|ln|exp|abs|floor|ceil|round)\b)/i,/^(?:pi\b)/i,/^(?:e\b)/i,/^(?:\*)/i,/^(?:\/)/i,/^(?:-)/i,/^(?:\+)/i,/^(?:\^)/i,/^(?:!)/i,/^(?:%)/i,/^(?:\()/i,/^(?:\))/i,/^(?:$)/i,/^(?:.)/i],
-conditions: {"INITIAL":{"rules":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15],"inclusive":true}}
+rules: [/^(?:\s+)/i,/^(?:([0-9]+(\.[0-9]*)?|\.[0-9]+)([eE][+-]?[0-9]+)?)/i,/^(?::=)/i,/^(?:==)/i,/^(?:=)/i,/^(?:(asinh|acosh|atanh|sinh|cosh|tanh|asin|acos|atan|sin|cos|tan|sqrt|cbrt|log10|log2|log|ln|exp|abs|floor|ceil|round|ncr|npr|fact|max|min|pow)\b)/i,/^(?:mod\b)/i,/^(?:of\b)/i,/^(?:rand\b)/i,/^(?:ans\b)/i,/^(?:pi\b)/i,/^(?:\u03c0)/i,/^(?:e\b)/i,/^(?:\u00d7)/i,/^(?:\u00f7)/i,/^(?:\u2212)/i,/^(?:\u221a)/i,/^(?:\u221b)/i,/^(?:[a-zA-Z_][a-zA-Z0-9_]*)/i,/^(?:,)/i,/^(?:\*)/i,/^(?:\/)/i,/^(?:-)/i,/^(?:\+)/i,/^(?:\^)/i,/^(?:!)/i,/^(?:%)/i,/^(?:\()/i,/^(?:\))/i,/^(?:$)/i,/^(?:.)/i],
+conditions: {"INITIAL":{"rules":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30],"inclusive":true}}
 });
 return lexer;
 })();

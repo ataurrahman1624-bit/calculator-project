@@ -2,174 +2,459 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Lex &amp; Yacc Calculator</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arithmetic Calculator — The calculator that shows its work</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main class="app">
-    <section class="calc" aria-label="Calculator">
-      <header class="topbar">
-        <div class="brand">
-          <h1>Lex<span>&amp;</span>Yacc</h1>
-          <small>LALR(1) Calculator</small>
+  <div class="app-shell">
+    <!-- ==================== HEADER ==================== -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="24" height="24" fill="none">
+            <rect x="3" y="3" width="26" height="26" rx="7" fill="currentColor" opacity="0.16"/>
+            <path d="M10 10L16 22L22 10" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="16" cy="9" r="1.6" fill="currentColor"/>
+          </svg>
         </div>
-        <div class="topbar-actions">
-          <button type="button" id="mode" class="chip" title="Toggle angle mode (Radians / Degrees)" aria-pressed="false">RAD</button>
-          <button type="button" id="themeToggle" class="chip icon-chip" title="Toggle light/dark theme" aria-label="Toggle light/dark theme">☀</button>
+        <div class="brand-text">
+          <h1 class="brand-name">Arithmetic Calculator</h1>
+          <p class="brand-tagline">The calculator that shows its work</p>
         </div>
-      </header>
+      </div>
 
-      <div class="display">
-        <div class="display-meta">
-          <div class="meta-left">
-            <span id="statusBadge" class="status-badge">Ready</span>
-            <span id="ansHint" class="ans-hint" title="Stored Ans value">Ans = 0</span>
+      <div class="header-actions">
+        <button type="button" id="shortcutsBtn" class="icon-btn" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts">
+          <span aria-hidden="true">?</span>
+        </button>
+        <button type="button" id="settingsBtn" class="icon-btn" title="Settings" aria-label="Settings">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== CENTERED SEGMENTED TAB BAR ==================== -->
+    <nav class="main-nav-wrap" aria-label="Workspace modes">
+      <div class="segmented-tabs" role="tablist" aria-label="Calculator tools">
+        <button type="button" role="tab" id="tabBtnCalc" class="seg-tab active" data-main-tab="calcPanel" aria-selected="true" aria-controls="calcPanel">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="4" y="2" width="16" height="20" rx="2"/>
+            <line x1="8" y1="6" x2="16" y2="6"/>
+            <line x1="8" y1="11" x2="8" y2="11.01"/>
+            <line x1="12" y1="11" x2="12" y2="11.01"/>
+            <line x1="16" y1="11" x2="16" y2="11.01"/>
+            <line x1="8" y1="15" x2="8" y2="15.01"/>
+            <line x1="12" y1="15" x2="12" y2="15.01"/>
+            <line x1="16" y1="15" x2="16" y2="15.01"/>
+          </svg>
+          <span>Calculator</span>
+        </button>
+        <button type="button" role="tab" id="tabBtnGraph" class="seg-tab" data-main-tab="graphPanel" aria-selected="false" aria-controls="graphPanel">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M3 3v18h18"/>
+            <path d="M6 15c3-6 5-6 8 0s5 6 7-2"/>
+          </svg>
+          <span>Graph</span>
+        </button>
+        <button type="button" role="tab" id="tabBtnSolver" class="seg-tab" data-main-tab="solverPanel" aria-selected="false" aria-controls="solverPanel">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 17l6-10 4 7 6-9"/>
+            <line x1="4" y1="20" x2="20" y2="20"/>
+          </svg>
+          <span>Solver</span>
+        </button>
+        <button type="button" role="tab" id="tabBtnConvert" class="seg-tab" data-main-tab="convertPanel" aria-selected="false" aria-controls="convertPanel">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="17 1 21 5 17 9"/>
+            <path d="M3 11V9a4 4 0 0 1 4-4h14"/>
+            <polyline points="7 23 3 19 7 15"/>
+            <path d="M21 13v2a4 4 0 0 1-4 4H3"/>
+          </svg>
+          <span>Convert</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- ==================== TWO-COLUMN WORKSPACE ==================== -->
+    <main class="workspace">
+      <!-- LEFT MAIN PANEL (~2/3) -->
+      <div class="main-column">
+        <!-- 1. CALCULATOR PANEL -->
+        <section id="calcPanel" class="main-panel active" role="tabpanel" aria-labelledby="tabBtnCalc">
+          <div class="calc-display">
+            <div class="display-top">
+              <div class="status-badges">
+                <button type="button" id="angleBadge" class="badge-btn" title="Toggle Radians / Degrees" aria-label="Angle mode: Radians">RAD</button>
+                <span id="memoryBadge" class="badge-pill" hidden title="Memory stored">M</span>
+                <span id="ansBadge" class="ans-pill" title="Previous answer (Ans)">Ans = 0</span>
+              </div>
+              <div class="memory-strip" role="group" aria-label="Memory controls">
+                <button type="button" class="mem-btn" data-mem="mc" title="Memory Clear">MC</button>
+                <button type="button" class="mem-btn" data-mem="mr" title="Memory Recall">MR</button>
+                <button type="button" class="mem-btn" data-mem="mplus" title="Memory Add">M+</button>
+                <button type="button" class="mem-btn" data-mem="mminus" title="Memory Subtract">M−</button>
+              </div>
+            </div>
+
+            <div class="expr-input-wrap">
+              <input id="exprInput" class="expr-input" type="text" autocomplete="off" spellcheck="false"
+                     inputmode="text" placeholder="Try 15% of 80" aria-label="Expression input">
+            </div>
+
+            <div class="result-bar">
+              <span class="result-eq" aria-hidden="true">=</span>
+              <output id="calcResult" class="calc-result" aria-live="polite">0</output>
+              <button type="button" id="copyResultBtn" class="copy-btn" title="Copy result (Ctrl+C)" aria-label="Copy result">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2"/>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                </svg>
+                <span>Copy</span>
+              </button>
+            </div>
+
+            <div id="calcError" class="inline-error" role="alert" hidden></div>
           </div>
-          <button type="button" id="copyBtn" class="copy-btn" title="Copy result" aria-label="Copy result">Copy</button>
-        </div>
-        <input id="expr" type="text" autocomplete="off" spellcheck="false" inputmode="text"
-               placeholder="Type an expression, e.g. 2*(3+4)^2" aria-label="Expression">
-        <div class="result-row">
-          <output id="result" aria-live="polite">0</output>
-        </div>
-      </div>
 
-      <div class="tokens-wrap">
-        <div class="tokens-head">
-          <span class="label">Lex output (token stream)</span>
-          <span id="tokenCount" class="token-count">0 tokens</span>
-        </div>
-        <div id="tokens" class="tokens" aria-live="polite"></div>
-        <div id="prepNote" class="prep-note" hidden></div>
-      </div>
-
-      <button type="button" id="sciToggle" class="sci-toggle" aria-expanded="false" aria-controls="sci">
-        <span>Scientific functions</span>
-        <span class="chev" aria-hidden="true">▾</span>
-      </button>
-      <div id="sci" class="sci">
-        <div class="sci-inner">
-          <div class="keys sci-keys">
-            <button type="button" data-v="sin(">sin</button>
-            <button type="button" data-v="cos(">cos</button>
-            <button type="button" data-v="tan(">tan</button>
-            <button type="button" data-v="^2" title="Square">x²</button>
-
-            <button type="button" data-v="asin(">asin</button>
-            <button type="button" data-v="acos(">acos</button>
-            <button type="button" data-v="atan(">atan</button>
-            <button type="button" data-v="sqrt(" title="Square root">√</button>
-
-            <button type="button" data-v="log(" title="Base-10 logarithm">log</button>
-            <button type="button" data-v="ln(" title="Natural logarithm">ln</button>
-            <button type="button" data-v="exp(" title="e to the power of x">exp</button>
-            <button type="button" data-v="cbrt(" title="Cube root">∛</button>
-
-            <button type="button" data-v="abs(" title="Absolute value">abs</button>
-            <button type="button" data-v="floor(" title="Round down">floor</button>
-            <button type="button" data-v="ceil(" title="Round up">ceil</button>
-            <button type="button" data-v="round(" title="Round to nearest integer">round</button>
-
-            <button type="button" data-v="pi" title="Pi (3.14159...)">π</button>
-            <button type="button" data-v="e" title="Euler's number (2.71828...)">e</button>
-            <button type="button" data-v="!" title="Factorial">n!</button>
-            <button type="button" data-v="%" title="Percent (/ 100)">%</button>
+          <div class="mobile-sci-bar">
+            <button type="button" id="mobileSciToggle" class="sci-collapse-btn" aria-expanded="false" aria-controls="sciKeypad">
+              <span>Scientific functions</span>
+              <span class="chev" aria-hidden="true">▾</span>
+            </button>
           </div>
-        </div>
-      </div>
 
-      <div class="keys main-keys">
-        <button type="button" class="fn clear-btn" data-act="clear" title="Clear all (Esc)">AC</button>
-        <button type="button" class="fn" data-v="(">(</button>
-        <button type="button" class="fn" data-v=")">)</button>
-        <button type="button" class="op" data-v="/" aria-label="Divide">÷</button>
+          <div class="keypad-layout">
+            <!-- 5x5 Scientific Keypad -->
+            <div id="sciKeypad" class="sci-keypad" role="group" aria-label="Scientific functions">
+              <!-- Row 1 -->
+              <button type="button" id="secondBtn" class="key key-fn" data-act="second" aria-pressed="false" title="Toggle inverse functions">2nd</button>
+              <button type="button" class="key key-fn" data-ins="pi" aria-label="Pi">π</button>
+              <button type="button" class="key key-fn" data-ins="e" aria-label="Euler's number">e</button>
+              <button type="button" id="angleKeyBtn" class="key key-fn" data-act="angle" title="Switch DEG/RAD">RAD</button>
+              <button type="button" class="key key-fn" data-ins="Ans" title="Previous answer">Ans</button>
 
-        <button type="button" data-v="7">7</button>
-        <button type="button" data-v="8">8</button>
-        <button type="button" data-v="9">9</button>
-        <button type="button" class="op" data-v="*" aria-label="Multiply">×</button>
+              <!-- Row 2 -->
+              <button type="button" class="key key-fn" data-ins="sin(" data-ins2="asin(" data-lbl="sin" data-lbl2="asin">sin</button>
+              <button type="button" class="key key-fn" data-ins="cos(" data-ins2="acos(" data-lbl="cos" data-lbl2="acos">cos</button>
+              <button type="button" class="key key-fn" data-ins="tan(" data-ins2="atan(" data-lbl="tan" data-lbl2="atan">tan</button>
+              <button type="button" class="key key-fn" data-ins="log(" data-ins2="10^" data-lbl="log" data-lbl2="10ˣ" title="Base-10 log">log</button>
+              <button type="button" class="key key-fn" data-ins="ln(" data-ins2="exp(" data-lbl="ln" data-lbl2="eˣ" title="Natural log">ln</button>
 
-        <button type="button" data-v="4">4</button>
-        <button type="button" data-v="5">5</button>
-        <button type="button" data-v="6">6</button>
-        <button type="button" class="op" data-v="-" aria-label="Subtract">−</button>
+              <!-- Row 3 -->
+              <button type="button" class="key key-fn" data-ins="^2" data-ins2="^3" data-lbl="x²" data-lbl2="x³" title="Square / Cube">x²</button>
+              <button type="button" class="key key-fn" data-ins="^" data-ins2="^(1/" data-lbl="xʸ" data-lbl2="ʸ√x" title="Power">xʸ</button>
+              <button type="button" class="key key-fn" data-ins="sqrt(" data-ins2="cbrt(" data-lbl="√" data-lbl2="∛" title="Square root / Cube root">√</button>
+              <button type="button" class="key key-fn" data-ins="abs(" data-ins2="round(" data-lbl="|x|" data-lbl2="round" title="Absolute value">|x|</button>
+              <button type="button" class="key key-fn" data-ins="!" data-ins2="fact(" data-lbl="n!" data-lbl2="fact" title="Factorial">n!</button>
 
-        <button type="button" data-v="1">1</button>
-        <button type="button" data-v="2">2</button>
-        <button type="button" data-v="3">3</button>
-        <button type="button" class="op" data-v="+" aria-label="Add">+</button>
+              <!-- Row 4 -->
+              <button type="button" class="key key-fn" data-ins="(" aria-label="Open parenthesis">(</button>
+              <button type="button" class="key key-fn" data-ins=")" aria-label="Close parenthesis">)</button>
+              <button type="button" class="key key-fn" data-ins="1/(" data-ins2="," data-lbl="1/x" data-lbl2="," title="Reciprocal / Comma">1/x</button>
+              <button type="button" class="key key-fn" data-ins=" mod " title="Modulo remainder">mod</button>
+              <button type="button" class="key key-fn" data-act="ee" title="Scientific notation (×10^)">EE</button>
 
-        <button type="button" data-v="0">0</button>
-        <button type="button" data-v=".">.</button>
-        <button type="button" class="fn" data-v="^" title="Power">xʸ</button>
-        <button type="button" class="fn" data-act="back" aria-label="Backspace" title="Backspace">⌫</button>
+              <!-- Row 5 -->
+              <button type="button" class="key key-fn" data-ins="sinh(" data-ins2="asinh(" data-lbl="sinh" data-lbl2="asinh">sinh</button>
+              <button type="button" class="key key-fn" data-ins="cosh(" data-ins2="acosh(" data-lbl="cosh" data-lbl2="acosh">cosh</button>
+              <button type="button" class="key key-fn" data-ins="tanh(" data-ins2="atanh(" data-lbl="tanh" data-lbl2="atanh">tanh</button>
+              <button type="button" class="key key-fn" data-ins="nCr(" data-ins2="nPr(" data-lbl="nCr" data-lbl2="nPr" title="Combinations / Permutations">nCr</button>
+              <button type="button" class="key key-fn" data-ins="rand()" title="Random number in [0, 1)">rand</button>
+            </div>
 
-        <button type="button" class="fn" data-act="ans" title="Insert last answer">Ans</button>
-        <button type="button" class="eq" data-act="eq" title="Evaluate (Enter)">=</button>
-      </div>
-    </section>
+            <!-- 5x4 Standard Keypad -->
+            <div class="std-keypad" role="group" aria-label="Standard calculator keys">
+              <button type="button" class="key key-fn" data-act="clear" title="Clear all (Esc)">AC</button>
+              <button type="button" class="key key-fn" data-act="back" aria-label="Backspace" title="Backspace">⌫</button>
+              <button type="button" class="key key-fn" data-ins="%" aria-label="Percent">%</button>
+              <button type="button" class="key key-op" data-ins="/" aria-label="Divide">÷</button>
 
-    <aside class="history-panel" aria-label="History and Grammar">
-      <div class="side-tabs" role="tablist" aria-label="Side panel sections">
-        <button type="button" role="tab" class="side-tab active" data-tab="historyTab" aria-selected="true" aria-controls="historyTab">History</button>
-        <button type="button" role="tab" class="side-tab" data-tab="grammarTab" aria-selected="false" aria-controls="grammarTab">Lex &amp; Yacc</button>
-      </div>
+              <button type="button" class="key key-num" data-ins="7">7</button>
+              <button type="button" class="key key-num" data-ins="8">8</button>
+              <button type="button" class="key key-num" data-ins="9">9</button>
+              <button type="button" class="key key-op" data-ins="*" aria-label="Multiply">×</button>
 
-      <section id="historyTab" class="tab-pane active" role="tabpanel">
-        <div class="hist-head">
-          <span class="hist-meta" id="histCount">0 entries</span>
-          <button type="button" id="clearHist" class="chip">Clear</button>
-        </div>
-        <ul id="history"></ul>
-        <p class="kbd-hint">Tip: Use <kbd>↑</kbd> / <kbd>↓</kbd> in the input to browse history, <kbd>Enter</kbd> to solve, <kbd>Esc</kbd> to clear.</p>
-      </section>
+              <button type="button" class="key key-num" data-ins="4">4</button>
+              <button type="button" class="key key-num" data-ins="5">5</button>
+              <button type="button" class="key key-num" data-ins="6">6</button>
+              <button type="button" class="key key-op" data-ins="-" aria-label="Subtract">−</button>
 
-      <section id="grammarTab" class="tab-pane" role="tabpanel" hidden>
-        <div class="grammar">
-          <div class="grammar-block">
-            <h3>Try an expression</h3>
-            <div class="examples">
-              <button type="button" class="ex-chip" data-ex="2 + 3 * 4 ^ 2">2 + 3 * 4 ^ 2</button>
-              <button type="button" class="ex-chip" data-ex="-2^2">-2^2</button>
-              <button type="button" class="ex-chip" data-ex="sin(pi / 6) + 5!">sin(pi / 6) + 5!</button>
-              <button type="button" class="ex-chip" data-ex="sqrt(3^2 + 4^2)">sqrt(3^2 + 4^2)</button>
+              <button type="button" class="key key-num" data-ins="1">1</button>
+              <button type="button" class="key key-num" data-ins="2">2</button>
+              <button type="button" class="key key-num" data-ins="3">3</button>
+              <button type="button" class="key key-op" data-ins="+" aria-label="Add">+</button>
+
+              <button type="button" class="key key-num" data-act="negate" aria-label="Toggle sign">+/−</button>
+              <button type="button" class="key key-num" data-ins="0">0</button>
+              <button type="button" class="key key-num" data-ins="." aria-label="Decimal point">.</button>
+              <button type="button" class="key key-eq" data-act="eq" aria-label="Equals" title="Evaluate (Enter)">=</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. GRAPH PANEL -->
+        <section id="graphPanel" class="main-panel" role="tabpanel" aria-labelledby="tabBtnGraph" hidden>
+          <div class="panel-head">
+            <div>
+              <h2>Function Grapher</h2>
+              <p class="panel-sub">Every <code>y = f(x)</code> expression is compiled once to a Lex/Yacc AST.</p>
+            </div>
+            <div class="graph-toolbar">
+              <button type="button" id="graphAngleBtn" class="chip-btn" title="Toggle RAD/DEG for graphing">RAD</button>
+              <button type="button" id="graphZoomIn" class="chip-btn" title="Zoom in" aria-label="Zoom in">+</button>
+              <button type="button" id="graphZoomOut" class="chip-btn" title="Zoom out" aria-label="Zoom out">−</button>
+              <button type="button" id="graphFit" class="chip-btn">Fit</button>
+              <button type="button" id="graphAddBtn" class="chip-btn primary">+ Add f(x)</button>
             </div>
           </div>
 
-          <div class="grammar-block">
-            <h3>How Lex &amp; Yacc work</h3>
-            <p><b>Lex</b> scans text into tokens (<code>NUMBER</code>, <code>FUNC</code>, <code>PI</code>, <code>E</code>, operators).
-               <b>Yacc</b> runs an LALR(1) shift-reduce parser using precedence rules and evaluates each reduction bottom-up.</p>
+          <div id="graphFunctionsList" class="graph-fn-list"></div>
+
+          <div class="graph-canvas-wrap">
+            <canvas id="graphCanvas" aria-label="Interactive function graph"></canvas>
+            <div id="graphTooltip" class="graph-tooltip" hidden></div>
+          </div>
+        </section>
+
+        <!-- 3. SOLVER PANEL -->
+        <section id="solverPanel" class="main-panel" role="tabpanel" aria-labelledby="tabBtnSolver" hidden>
+          <div class="panel-head">
+            <div>
+              <h2>Equation Solver</h2>
+              <p class="panel-sub">Exact linear &amp; quadratic (including complex roots), plus numeric root-finding.</p>
+            </div>
           </div>
 
-          <div class="grammar-block">
-            <h3>Precedence (low → high)</h3>
-            <ol class="prec-list">
-              <li><code>+</code> <code>-</code> <small>(left)</small></li>
-              <li><code>*</code> <code>/</code> <small>(left)</small></li>
-              <li>Unary <code>-</code> <code>+</code> <small>(UMINUS)</small></li>
-              <li><code>^</code> <small>(right-associative)</small></li>
-              <li><code>!</code> <code>%</code> <small>(postfix)</small></li>
-            </ol>
+          <form id="solverForm" class="solver-form">
+            <label for="solverInput" class="sr-only">Equation</label>
+            <input id="solverInput" class="solver-input" type="text" autocomplete="off" spellcheck="false"
+                   placeholder="Enter an equation, e.g. x^2 - 5x + 6 = 0">
+            <button type="submit" class="btn-primary">Solve</button>
+          </form>
+
+          <div class="example-chips" aria-label="Equation examples">
+            <button type="button" class="ex-chip" data-solve="2x + 3 = 11">2x + 3 = 11</button>
+            <button type="button" class="ex-chip" data-solve="x^2 - 5x + 6 = 0">x^2 - 5x + 6 = 0</button>
+            <button type="button" class="ex-chip" data-solve="x^2 + 2x + 5 = 0">x^2 + 2x + 5 = 0</button>
+            <button type="button" class="ex-chip" data-solve="cos(x) = x">cos(x) = x</button>
+            <button type="button" class="ex-chip" data-solve="x^3 - 6x^2 + 11x - 6 = 0">x^3 - 6x^2 + 11x - 6 = 0</button>
+            <button type="button" class="ex-chip" data-solve="2^x = 16">2^x = 16</button>
           </div>
 
-          <div class="grammar-block">
-            <h3>Grammar rules</h3>
-            <pre>e : e '+' e | e '-' e
-  | e '*' e | e '/' e
-  | e '^' e | e '!' | e '%'
-  | '-' e | '+' e | '(' e ')'
-  | FUNC '(' e ')'
-  | NUMBER | PI | E ;</pre>
+          <div id="solverError" class="inline-error" role="alert" hidden></div>
+          <div id="solverResult" class="solver-result" aria-live="polite">
+            <div class="empty-state">
+              <p>Type any equation with one unknown and press <strong>Solve</strong>.</p>
+            </div>
           </div>
+        </section>
+
+        <!-- 4. CONVERT PANEL -->
+        <section id="convertPanel" class="main-panel" role="tabpanel" aria-labelledby="tabBtnConvert" hidden>
+          <div class="panel-head">
+            <div>
+              <h2>Unit Converter</h2>
+              <p class="panel-sub">Two-way live conversion across 12 categories with offline-cached currency rates.</p>
+            </div>
+          </div>
+
+          <div id="convertCategories" class="cat-chips" role="tablist" aria-label="Conversion categories"></div>
+
+          <div id="currencyStatusBar" class="currency-bar" hidden>
+            <span id="currencyMeta" class="currency-meta">Rates cached locally</span>
+            <button type="button" id="refreshRatesBtn" class="chip-btn">Refresh rates</button>
+          </div>
+
+          <div class="convert-box">
+            <div class="convert-field">
+              <label for="convFromVal">From</label>
+              <div class="convert-row">
+                <input id="convFromVal" type="number" step="any" value="1" aria-label="From value">
+                <select id="convFromUnit" aria-label="From unit"></select>
+              </div>
+            </div>
+
+            <button type="button" id="convSwapBtn" class="swap-btn" title="Swap units" aria-label="Swap units">⇄</button>
+
+            <div class="convert-field">
+              <label for="convToVal">To</label>
+              <div class="convert-row">
+                <input id="convToVal" type="number" step="any" aria-label="To value">
+                <select id="convToUnit" aria-label="To unit"></select>
+              </div>
+            </div>
+          </div>
+
+          <div class="all-units-head">
+            <h3>All units</h3>
+            <span class="panel-sub">Click any card to copy</span>
+          </div>
+          <div id="allUnitsGrid" class="all-units-grid"></div>
+        </section>
+      </div>
+
+      <!-- RIGHT SIDE PANEL (~1/3) -->
+      <aside id="sidePanel" class="side-panel" aria-label="Work, History, and Variables">
+        <div class="side-header-mobile">
+          <button type="button" id="sideDrawerToggle" class="drawer-toggle" aria-expanded="true">
+            <span id="sideDrawerLabel">Steps, History &amp; Variables</span>
+            <span class="chev" aria-hidden="true">▾</span>
+          </button>
         </div>
-      </section>
-    </aside>
-  </main>
 
-  <!-- Generated by:  jison calculator.jison -o parser.js -m js -->
+        <div class="side-body" id="sideBody">
+          <div class="side-tabs" role="tablist" aria-label="Side panel tabs">
+            <button type="button" role="tab" id="sideTabSteps" class="side-tab active" data-side-tab="stepsPane" aria-selected="true" aria-controls="stepsPane">Steps</button>
+            <button type="button" role="tab" id="sideTabHistory" class="side-tab" data-side-tab="historyPane" aria-selected="false" aria-controls="historyPane">History</button>
+            <button type="button" role="tab" id="sideTabVars" class="side-tab" data-side-tab="varsPane" aria-selected="false" aria-controls="varsPane">Variables</button>
+          </div>
+
+          <!-- STEPS PANE -->
+          <section id="stepsPane" class="side-pane active" role="tabpanel" aria-labelledby="sideTabSteps">
+            <div id="stepsContainer" class="steps-container" aria-live="polite">
+              <div class="empty-state">
+                <p><strong>No steps yet</strong></p>
+                <p>Type an expression like <code>2 + 3 * 4</code> or <code>15% of 80</code> to see the step-by-step evaluation.</p>
+              </div>
+            </div>
+            <details id="tokensDetails" class="tokens-disclosure">
+              <summary>Lex token stream <span id="lexCount" class="mini-badge">0</span></summary>
+              <div id="lexTokens" class="lex-tokens"></div>
+            </details>
+          </section>
+
+          <!-- HISTORY PANE -->
+          <section id="historyPane" class="side-pane" role="tabpanel" aria-labelledby="sideTabHistory" hidden>
+            <div class="pane-toolbar">
+              <span id="historyCount" class="pane-meta">0 entries</span>
+              <button type="button" id="clearHistoryBtn" class="chip-btn">Clear all</button>
+            </div>
+            <ul id="historyList" class="item-list"></ul>
+          </section>
+
+          <!-- VARIABLES PANE -->
+          <section id="varsPane" class="side-pane" role="tabpanel" aria-labelledby="sideTabVars" hidden>
+            <form id="varAddForm" class="var-form">
+              <input id="varNameInput" type="text" placeholder="a or f(x)" aria-label="Variable or function signature">
+              <input id="varExprInput" type="text" placeholder="5 or x^2 + 1" aria-label="Value or expression">
+              <button type="submit" class="chip-btn primary">Save</button>
+            </form>
+            <div id="varFormError" class="inline-error" hidden></div>
+            <ul id="varsList" class="item-list"></ul>
+          </section>
+        </div>
+      </aside>
+    </main>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="app-footer">
+      <span>No ads. No tracking. Your calculations never leave your device.</span>
+      <button type="button" id="aboutBtn" class="link-btn">About</button>
+    </footer>
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+  <!-- Keyboard Shortcuts Modal -->
+  <dialog id="shortcutsDialog" class="modal" aria-labelledby="shortcutsTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="shortcutsTitle">Keyboard Shortcuts</h2>
+        <button type="button" class="icon-btn modal-close" data-close-modal aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <ul class="shortcut-list">
+          <li><span>Type digits, operators, functions</span><kbd>0-9 + - * / ^ ( )</kbd></li>
+          <li><span>Evaluate expression / solve equation</span><kbd>Enter</kbd></li>
+          <li><span>Clear current expression</span><kbd>Esc</kbd></li>
+          <li><span>Delete character</span><kbd>Backspace</kbd></li>
+          <li><span>Undo / Redo expression</span><kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd></li>
+          <li><span>Copy result</span><kbd>Ctrl+C</kbd></li>
+          <li><span>Switch tabs (outside text inputs)</span><kbd>1</kbd>–<kbd>4</kbd> or <kbd>Alt+1</kbd>–<kbd>4</kbd></li>
+          <li><span>Browse history (in expression bar)</span><kbd>↑</kbd> / <kbd>↓</kbd></li>
+          <li><span>Open this shortcuts guide</span><kbd>?</kbd></li>
+        </ul>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Settings Modal -->
+  <dialog id="settingsDialog" class="modal" aria-labelledby="settingsTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="settingsTitle">Settings</h2>
+        <button type="button" class="icon-btn modal-close" data-close-modal aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body settings-grid">
+        <div class="setting-row">
+          <label for="settingTheme">Theme</label>
+          <select id="settingTheme">
+            <option value="dark">Dark</option>
+            <option value="light">Light</option>
+            <option value="system">System</option>
+          </select>
+        </div>
+
+        <div class="setting-row">
+          <label for="settingAngle">Angle mode</label>
+          <select id="settingAngle">
+            <option value="RAD">Radians (RAD)</option>
+            <option value="DEG">Degrees (DEG)</option>
+          </select>
+        </div>
+
+        <div class="setting-row">
+          <label for="settingPrecision">Decimal precision (<span id="precisionVal">12</span>)</label>
+          <input id="settingPrecision" type="range" min="2" max="14" value="12">
+        </div>
+
+        <div class="setting-row">
+          <label for="settingGrouping">Digit grouping (1,000s)</label>
+          <input id="settingGrouping" type="checkbox">
+        </div>
+
+        <div class="setting-row">
+          <label for="settingHaptics">Key click / haptic feedback</label>
+          <input id="settingHaptics" type="checkbox" checked>
+        </div>
+
+        <div class="setting-row danger-row">
+          <div>
+            <strong>Reset saved data</strong>
+            <p class="panel-sub">Clears history, variables, memory, and settings.</p>
+          </div>
+          <button type="button" id="resetDataBtn" class="btn-danger">Reset data</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- About Modal -->
+  <dialog id="aboutDialog" class="modal" aria-labelledby="aboutTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="aboutTitle">About Lexicalc</h2>
+        <button type="button" class="icon-btn modal-close" data-close-modal aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body about-body">
+        <p><strong>Lexicalc</strong> is a local-first scientific calculator, function grapher, equation solver, and unit converter built on a real <strong>Lex &amp; Yacc (Jison LALR(1))</strong> compiler pipeline.</p>
+        <p>Every expression across Calculator, Graph, Solver, and Variables is tokenized by Lex, parsed into an Abstract Syntax Tree by Yacc, and reduced step-by-step according to mathematical operator precedence without <code>eval()</code>.</p>
+        <p>Your calculations, history, and custom variables stay in your browser's local storage and never leave your device. Currency conversion optionally fetches public exchange rates only when you open Currency.</p>
+      </div>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- Scripts: Jison parser -> storage -> engine -> graph -> UI -> bootstrap -->
   <script src="parser.js"></script>
+  <script src="storage.js"></script>
+  <script src="engine.js"></script>
+  <script src="graph.js"></script>
+  <script src="ui.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
